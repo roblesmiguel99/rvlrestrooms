@@ -725,8 +725,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <li><svg aria-hidden="true"><use href="#i-fb"/></svg><div><small>Follow us</small><a href="https://www.facebook.com/p/Royal-Valley-Luxury-Restrooms-WW-61554362073352/" rel="noopener" target="_blank">Facebook<span class="sr"> (opens in a new tab)</span></a></div></li>
       </ul>
     </div>
-    <!-- Formspree: the form ID (after /f/) lives in data-formspree and in action (the no-JavaScript fallback). Change both together. -->
-    <form class="reg" id="bookForm" method="POST" action="https://formspree.io/f/xbgdnbrv" data-formspree="xbgdnbrv" novalidate>
+    <!-- Opens the visitor's email app, addressed to Rvl.restrooms@gmail.com. To send through Formspree instead, set data-formspree="xbgdnbrv" and restore the button and note copy. The action is only the no-JavaScript fallback. -->
+    <form class="reg" id="bookForm" method="POST" action="https://formspree.io/f/xbgdnbrv" data-formspree="" novalidate>
       <div class="reg-top">
         <div><h3>Registration card</h3><p>Fields marked <span style="color:var(--oxblood)">*</span> are required.</p></div>
         <svg aria-hidden="true"><use href="#crest"/></svg>
@@ -741,8 +741,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       </div>
       <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
       <div class="reg-foot">
-        <button class="btn btn-ink" type="submit"><span class="btn-label">Send booking request</span></button>
-        <small class="reg-note">Goes straight to Royal Valley. We’ll call you back to confirm your date.</small>
+        <button class="btn btn-ink" type="submit"><span class="btn-label">Open in your email app</span></button>
+        <small class="reg-note">Writes an email to Rvl.restrooms@gmail.com for you to send. We’ll call you back to confirm your date.</small>
       </div>
       <p class="status" role="status" aria-live="polite"></p>
       <div class="received" hidden tabindex="-1">
@@ -808,14 +808,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   // Station doors: tap toggles the occupied sign (hover/focus does it on desktop)
   document.querySelectorAll('.unit button').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.parentElement.classList.toggle('occ'))));
 
-  // Registration card → Formspree (falls back to a prefilled email when no form ID is set)
+  // Registration card → prefilled email in the visitor's mail app (or Formspree, when a form ID is set)
   const form = document.getElementById('bookForm'), status = form.querySelector('.status');
-  const submitBtn = form.querySelector('button[type=submit]'), received = form.querySelector('.received');
+  const submitBtn = form.querySelector('button[type=submit]'), submitLabel = submitBtn.textContent, received = form.querySelector('.received');
   const formId = (form.dataset.formspree || '').trim();
   const dateEl = form.querySelector('#date');
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   dateEl.min = today;
-  if (!formId) form.querySelector('.reg-note').textContent = 'Opens your email app with the details filled in.';
   const check = el => {
     const ok = el.checkValidity() && (!el.required || el.value.trim() !== '');
     el.closest('.field').classList.toggle('invalid', !ok);
@@ -829,7 +828,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   });
   const setBusy = on => {
     submitBtn.disabled = on; submitBtn.setAttribute('aria-busy', on);
-    submitBtn.querySelector('.btn-label').textContent = on ? 'Sending' : 'Send booking request';
+    submitBtn.querySelector('.btn-label').textContent = on ? 'Sending' : submitLabel;
   };
   const showError = msg => { status.classList.add('error'); status.textContent = msg; };
 
@@ -847,8 +846,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       if (d.email) lines.push(`Email: ${d.email}`);
       if (d.date) lines.push(`Event date: ${d.date}`);
       if (d.msg) lines.push('', d.msg);
-      location.href = `mailto:Rvl.restrooms@gmail.com?subject=${encodeURIComponent('Booking request from ' + name)}&body=${encodeURIComponent(lines.join('\n'))}`;
-      status.textContent = 'Your email app should open with the request ready to send. If it doesn’t, call (509) 212-6575.';
+      location.href = `mailto:Rvl.restrooms@gmail.com?subject=${encodeURIComponent('Booking request from ' + name)}&body=${encodeURIComponent(lines.join('\n').replace(/\r?\n/g, '\r\n'))}`;
+      status.textContent = 'Your email app should open with the request written. Press send there to finish. If nothing opens, email Rvl.restrooms@gmail.com or call (509) 212-6575.';
       return;
     }
 
